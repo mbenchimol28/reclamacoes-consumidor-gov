@@ -1,0 +1,9 @@
+duckdb
+pandas
+matplotlib
+scikit-learn
+streamlit
+altair
+py7zr
+inflate64
+jupyter
