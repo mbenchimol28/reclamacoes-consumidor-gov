@@ -2,6 +2,8 @@
 
 ![Capa do projeto Reclamações do consumidor com prévia do painel e as tecnologias usadas](reports/prints/social-preview.png)
 
+[Abrir o painel público](https://mbenchimol28.github.io/reclamacoes-consumidor-gov/)
+
 Este projeto analisa 4 milhões de reclamações reais para responder: quais setores e empresas resolvem melhor, e o que separa uma reclamação resolvida de uma não resolvida?
 
 O repositório tem um ETL em Python, um banco DuckDB, consultas SQL, um painel em Streamlit e um modelo de regressão logística.
