@@ -2,7 +2,7 @@
 
 ![Capa do projeto Reclamações do consumidor com prévia do painel e as tecnologias usadas](reports/prints/social-preview.png)
 
-[Abrir o painel público](https://mbenchimol28.github.io/reclamacoes-consumidor-gov/)
+[Abrir o painel para celular, com análise e previsão](https://mbenchimol28.github.io/reclamacoes-consumidor-gov/)
 
 Este projeto analisa 4 milhões de reclamações reais para responder: quais setores e empresas resolvem melhor, e o que separa uma reclamação resolvida de uma não resolvida?
 
@@ -18,7 +18,7 @@ Trabalhei anos no atendimento ao cliente, acompanhando CSAT e tempo de resposta.
 
 - **Fonte:** [consumidor.gov.br, aba Dados Abertos](https://www.consumidor.gov.br/pages/dadosabertos/externo/), da Secretaria Nacional do Consumidor. Os dados são públicos e anonimizados.
 - **Período:** reclamações finalizadas de novembro de 2025 a outubro de 2026, em 12 arquivos mensais.
-- **Tamanho:** 4.087.688 reclamações de 1.874 empresas. São 1,5 GB de CSV, que viram 83 MB no DuckDB.
+- **Tamanho:** 4.087.688 reclamações de 1.874 empresas. São 1,5 GB de CSV, que viram cerca de 86 MB no DuckDB.
 
 ## ETL e problemas da fonte
 
@@ -39,7 +39,7 @@ Ao final, o ETL confere que nenhuma data se perdeu e que toda nota está entre 1
 ## Principais achados
 
 1. Só 37,8% das reclamações avaliadas são resolvidas, e apenas 30% dos consumidores chegam a avaliar. A nota média é 2,4 de 5.
-2. Bancos e cartões concentram 42,8% de todas as reclamações e resolvem 26,3% delas. Telecom, setor com má fama, resolve 68,8%, a melhor taxa entre os setores com 10 mil ou mais reclamações. Fabricantes de eletrônicos (17,8%) e provedores de conteúdo na internet (10,2%) estão no fim da lista.
+2. Bancos, financeiras e administradoras de cartão concentram 42,2% das reclamações e resolvem 26,3% delas. Telecom, setor com má fama, resolve 68,8%, a melhor taxa entre os setores com 10 mil ou mais reclamações. Fabricantes de eletroeletrônicos resolvem 17,8% das avaliadas, e provedores de conteúdo na internet, 10,2%. Estão no fim da lista.
 3. Responder rápido não basta para resolver. Respostas em até 1 dia resolvem 31,1% dos casos, contra 41,4% das respostas que levam de 4 a 10 dias. O modelo indica que isso depende de quais empresas respondem rápido. Descontando empresa e setor, responder em 1 dia é neutro; o que derruba a resolução é passar de 10 dias.
 4. O tipo de problema pesa. Problemas de entrega são resolvidos em 53% dos casos, e vício de qualidade, em 29,5%. Cobrança e contestação somam mais da metade do total (54,4%).
 5. O volume mais que dobrou em 8 meses, de 192 mil reclamações em nov/2025 para 432 mil em jul/2026.
