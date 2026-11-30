@@ -25,7 +25,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@v5
-      - run: git archive --format=zip --output=site/power-bi.zip HEAD README.md LICENSE powerbi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
