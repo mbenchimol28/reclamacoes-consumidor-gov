@@ -9,6 +9,7 @@ Uso: python src/etl.py [meses]   (padrão: 12)
 """
 import io
 import json
+import re
 import sys
 import time
 import unicodedata
@@ -44,6 +45,7 @@ RAIZ = Path(__file__).resolve().parents[1]
 RAW = RAIZ / "data" / "raw"
 CSV = RAW / "csv"
 BANCO = RAIZ / "data" / "reclamacoes.duckdb"
+NOME_PACOTE = re.compile(r"finalizadas_[^/\\:\x00]+\.zip")
 
 
 def get(url, tentativas=4):
@@ -68,7 +70,7 @@ def baixar(meses):
         print(f"site fora do ar; usando os {len(locais)} arquivos já baixados")
         return locais
     lista = json.loads(resposta.decode("latin-1"))  # o site responde em ISO-8859-1
-    mensais = sorted((p for p in lista if p["nomeArquivo"].startswith("finalizadas_")),
+    mensais = sorted((p for p in lista if NOME_PACOTE.fullmatch(p["nomeArquivo"])),
                      key=lambda p: p["nomeArquivo"], reverse=True)[:meses]
     RAW.mkdir(parents=True, exist_ok=True)
     for p in mensais:
@@ -84,15 +86,16 @@ def extrair(zips):
     # (ver ler_membro) e um traz um .7z dentro do .zip.
     CSV.mkdir(parents=True, exist_ok=True)
     for z in zips:
-        if (CSV / (z.stem + ".csv")).exists():
+        destino = CSV / (z.stem + ".csv")
+        if destino.exists():
             continue
         with zipfile.ZipFile(z) as zf:
             for nome in zf.namelist():
-                if nome.endswith(".csv"):
-                    (CSV / Path(nome).name).write_bytes(ler_membro(zf, nome))
+                if Path(nome).name == destino.name:
+                    destino.write_bytes(ler_membro(zf, nome))
                 elif nome.endswith(".7z"):
                     with py7zr.SevenZipFile(io.BytesIO(ler_membro(zf, nome))) as sz:
-                        sz.extractall(CSV)
+                        sz.extract(CSV, targets=[destino.name])
         assert (CSV / (z.stem + ".csv")).exists(), f"{z.name} não gerou {z.stem}.csv"
 
 
@@ -102,17 +105,20 @@ def padronizar(nome):
     return "_".join(sem_acento.lower().replace("/", " ").split())
 
 
+def ler_csv(con, caminho):
+    dados = con.read_csv(str(caminho), delimiter=";", header=True, all_varchar=True)
+    return dados.select(*(duckdb.ColumnExpression(nome).alias(padronizar(nome)) for nome in dados.columns))
+
+
 def carregar():
     con = duckdb.connect(str(BANCO))
     # Os nomes das colunas mudam entre publicações (com acento e espaço até set/2026, snake_case
     # depois). Cada arquivo é lido com os nomes padronizados e os meses são unidos pelo nome.
     partes = []
     for arq in sorted(CSV.glob("finalizadas_*.csv")):
-        cab = con.execute(f"SELECT * FROM read_csv('{arq.as_posix()}', delim=';', header=true, "
-                          "all_varchar=true) LIMIT 0").description
-        colunas = ", ".join(f'"{c[0]}" AS {padronizar(c[0])}' for c in cab)
-        partes.append(f"SELECT {colunas} FROM read_csv('{arq.as_posix()}', delim=';', "
-                      "header=true, all_varchar=true)")
+        view = f"mes_{len(partes)}"
+        con.register(view, ler_csv(con, arq))
+        partes.append(f"SELECT * FROM {view}")
     con.execute("CREATE OR REPLACE TEMP VIEW bruto AS " + " UNION ALL BY NAME ".join(partes))
     con.execute("""
         CREATE OR REPLACE TABLE reclamacoes AS
