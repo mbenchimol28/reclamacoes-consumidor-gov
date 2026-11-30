@@ -25,6 +25,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@v5
+      - run: cp reports/prints/social-preview.png site/social-preview.png
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
